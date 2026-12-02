@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informační systém autoservisu — Správa zakázek a historie</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --success: #15803d;
+      --success-light: #f0fdf4;
+      --warning: #b45309;
+      --warning-light: #fffbeb;
+      --info: #0369a1;
+      --info-light: #f0f9ff;
+      --purple: #6d28d9;
+      --purple-light: #f5f3ff;
+      --teal: #0f766e;
+      --teal-light: #f0fdfa;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Přihlašovací a registrační brána */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+
+    .auth-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .auth-tab {
+      border-radius: 0;
+      padding: 0.85rem;
+      justify-content: center;
+      background: transparent;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .auth-body {
+      padding: 1.5rem;
+    }
+
+    .share-box {
+      margin-top: 1.1rem;
+      padding: 0.85rem 0.95rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .share-box-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+
+    .share-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .share-link-input {
+      font-size: 0.78rem;
+      padding: 0.42rem 0.6rem;
+      background: #ffffff;
+      color: #334155;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 1.15rem 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .session-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .role-pill-admin {
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .role-pill-user {
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
+
+    .btn-done {
+      background: var(--teal-light);
+      color: var(--teal);
+      border-color: #99f6e4;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-done:hover:not(:disabled) {
+      background: #ccfbf1;
+    }
+
+    .btn-done.is-current {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .btn-handed {
+      background: var(--success-light);
+      color: var(--success);
+      border-color: #bbf7d0;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-handed:hover:not(:disabled) {
+      background: #dcfce7;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+      padding: 0.42rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost-light:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border-color: #fecaca;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-light);
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem 2.5rem;
+    }
+
+    .top-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .view-tab {
+      background: var(--surface);
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+    }
+
+    .view-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .info-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .info-banner-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .info-banner-text {
+      font-size: 0.82rem;
+      color: #475569;
+    }
+
+    .info-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .info-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(350px, 445px) 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 1.25rem;
+    }
+
+    .form-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin: 0.85rem 0 0.55rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section-label:first-child {
+      margin-top: 0;
+    }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 540px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: #334155;
+    }
+
+    label .req {
+      color: var(--danger);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 0.52rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    input.invalid,
+    select.invalid,
+    textarea.invalid {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 0.22rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field-error {
+      font-size: 0.76rem;
+      color: var(--danger);
+      font-weight: 600;
+      margin-top: 0.24rem;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .alert-box {
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .alert-box.visible {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-light);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .pill {
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: #475569;
+      border: 1px solid var(--border);
+    }
+
+    .pill:hover {
+      border-color: #94a3b8;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      max-width: 240px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .orders-list {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+    }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .order-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow);
+    }
+
+    .order-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.55rem;
+    }
+
+    .order-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    .order-vehicle {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-left: 0.35rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .st-Přijato {
+      background: var(--info-light);
+      color: var(--info);
+    }
+
+    .st-Diagnostika {
+      background: var(--purple-light);
+      color: var(--purple);
+    }
+
+    .st-Oprava {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .st-Připraveno {
+      background: #ecfeff;
+      color: #0e7490;
+    }
+
+    .st-Hotovo {
+      background: var(--teal-light);
+      color: var(--teal);
+    }
+
+    .st-Odevzdáno {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .order-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 0.6rem;
+    }
+
+    .order-meta span strong {
+      color: var(--text);
+    }
+
+    .order-issue {
+      font-size: 0.84rem;
+      background: var(--surface-alt);
+      border-left: 3px solid #94a3b8;
+      padding: 0.45rem 0.7rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 0.75rem;
+      color: #334155;
+    }
+
+    .order-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .order-total {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .order-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .status-select {
+      width: auto;
+      padding: 0.32rem 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .detail-section {
+      margin-top: 1.5rem;
+    }
+
+    .selected-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.5rem 1rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .items-table,
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .items-table th,
+    .items-table td,
+    .admin-table th,
+    .admin-table td {
+      padding: 0.6rem 0.65rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .items-table th,
+    .admin-table th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    .items-table td.num,
+    .items-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .type-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    .type-úkon {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .type-díl {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .summary-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .summary-breakdown {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .summary-grand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .preset-btn {
+      font-size: 0.74rem;
+      padding: 0.25rem 0.55rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #334155;
+      border-radius: 6px;
+    }
+
+    .preset-btn:hover {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 980px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .activity-log {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.6rem;
+    }
+
+    .activity-item {
+      padding: 0.55rem 0.75rem;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .activity-time {
+      color: var(--muted);
+      font-size: 0.74rem;
+      margin-left: 0.35rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Přihlašovací a registrační obrazovka -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-icon">🔐</div>
+        <div>
+          <h1 style="font-size:1.15rem;">IS Autoservis — Přihlášení a registrace</h1>
+          <p style="font-size:0.78rem; color:#cbd5e1;">Přístup pro členy týmu i hlavní admin účet</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tabLogin" role="tab">Přihlášení</button>
+        <button type="button" class="auth-tab" id="tabRegister" role="tab">Registrace nového účtu</button>
+      </div>
+
+      <div class="auth-body">
+        <div id="authAlert" class="alert-box alert-error" role="alert"></div>
+
+        <!-- Formulář přihlášení: umožňuje přihlášení existujících i nových uživatelů -->
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="loginUsername">Jméno, e-mail nebo telefon <span class="req">*</span></label>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="např. Admin nebo karel@servis.cz" />
+            <div class="field-hint">
+              <span>Noví lidé se mohou přihlásit přímo jménem, e-mailem nebo telefonem.</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Heslo (vyžadováno u admina nebo účtů s heslem)</label>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Heslo účtu" />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+            Přihlásit se do systému
+          </button>
+        </form>
+
+        <!-- Formulář registrace (pouze jméno, e-mail, telefon) -->
+        <form id="registerForm" class="hidden" novalidate>
+          <div class="form-group">
+            <label for="regFullName">Jméno <span class="req">*</span></label>
+            <input type="text" id="regFullName" />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">E-mail <span class="req">*</span></label>
+            <input type="email" id="regEmail" />
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Telefon <span class="req">*</span></label>
+            <input type="tel" id="regPhone" />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+            Zaregistrovat a vstoupit
+          </button>
+        </form>
+
+        <!-- Sdílení odkazu na stránku pro ostatní uživatele -->
+        <div class="share-box">
+          <div class="share-box-title">Odkaz na stránku pro přihlášení ostatních</div>
+          <div class="share-row">
+            <input type="text" id="authPageLinkInput" class="share-link-input" readonly aria-label="Odkaz na stránku" />
+            <button type="button" class="btn-secondary btn-sm" id="btnCopyAuthLink">Kopírovat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hlavní aplikace po přihlášení -->
+  <div id="appShell" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">🔧</div>
+          <div>
+            <h1>Informační systém autoservisu</h1>
+            <p>Správa zakázek • Hotovo v seznamu, Odevzdáno v historii • Uživatelské účty a Admin dohled</p>
+          </div>
+        </div>
+
+        <div class="session-bar">
+          <div class="user-chip" id="currentUserChip"></div>
+          <button type="button" class="btn-ghost-light" id="btnCopyAppLink">Kopírovat odkaz</button>
+          <button type="button" class="btn-ghost-light" id="btnLoadDemo">Načíst ukázková data</button>
+          <button type="button" class="btn-ghost-light" id="btnLogout">Odhlásit se</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="top-nav-row">
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="view-tab active" data-view="active">Aktivní zakázky (<span id="navActiveCount">0</span>)</button>
+          <button type="button" class="view-tab" data-view="history">Historie objednávek (<span id="navHistoryCount">0</span>)</button>
+          <button type="button" class="view-tab hidden" id="navAdminTab" data-view="admin">Admin přehled &amp; aktivita</button>
+        </div>
+        <div id="scopeInfo" style="font-size:0.8rem; color:var(--muted);"></div>
+      </div>
+
+      <section class="info-banner" aria-label="Základní informace o systému">
+        <div>
+          <div class="info-banner-title">Základní informace o systému a průběhu zakázek</div>
+          <div class="info-banner-text">
+            Kliknutím na <strong>Hotovo</strong> zakázka zůstane v <strong>Aktivní zakázky</strong>. Kliknutím na <strong>Odevzdáno</strong> se automaticky přesune do <strong>Historie objednávek</strong>. Běžný uživatel spravuje své zakázky, <strong>Šéf</strong> vidí všechny zakázky a <strong>admin</strong> spravuje všechny účty, role i zakázky.
+          </div>
+        </div>
+        <div class="info-tags">
+          <span class="info-tag">Hotovo → zůstává v zakázkách</span>
+          <span class="info-tag">Odevzdáno → přesun do historie</span>
+          <span class="info-tag">Přihlášení / Registrace: jméno, e-mail, telefon</span>
+        </div>
+      </section>
+
+      <!-- POHLED 1: AKTIVNÍ ZAKÁZKY -->
+      <div id="viewActive">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-label">Aktivní zakázky</div>
+            <div class="stat-value" id="statActiveTotal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Přijato / Diagnostika</div>
+            <div class="stat-value" id="statIntake">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">V opravě / Připraveno</div>
+            <div class="stat-value" id="statRepair">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Hotovo (v seznamu)</div>
+            <div class="stat-value" id="statHotovo">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Odevzdáno (v historii)</div>
+            <div class="stat-value" id="statHistoryCount">0</div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <section class="card" aria-labelledby="newOrderHeading">
+            <div class="card-header">
+              <h2 id="newOrderHeading">1. Příjem nové zakázky</h2>
+            </div>
+            <div class="card-body">
+              <div id="orderAlert" class="alert-box alert-error" role="alert"></div>
+
+              <form id="newOrderForm" novalidate>
+                <div class="form-section-label">Zákazník</div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="customerName">Jméno a příjmení <span class="req">*</span></label>
+                    <input type="text" id="customerName" name="customerName" placeholder="např. Jan Novák" />
+                    <div class="field-error" id="err-customerName">Zadejte jméno zákazníka (alespoň 2 znaky).</div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="customerPhone">Telefon <span class="req">*</span></label>
+                    <input type="tel" id="customerPhone" name="customerPhone" placeholder="např. +420 777 123 456" />
+                    <div class="field-error" id="err-customerPhone">Zadejte platné telefonní číslo (alespoň 9 číslic).</div>
+                  </div>
+                </div>
+
+                <div class="form-section-label">Vozidlo, motorizace a kód motoru</div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="carBrand">Značka auta <span class="req">*</span></label>
+                    <input type="text" id="carBrand" name="carBrand" placeholder="např. Škoda Octavia" />
+                    <div class="field-error" id="err-carBrand">Zadejte značku (příp. model) vozidla.</div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="engineSpec">Motorizace <span class="req">*</span></label>
+                    <input type="text" id="engineSpec" name="engineSpec" placeholder="např. 2.0 TDI 110 kW" />
+                    <div class="field-error" id="err-engineSpec">Zadejte motorizaci vozidla.</div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="engineCode">Kód motoru <span class="req">*</span></label>
+                    <input type="text" id="engineCode" name="engineCode" placeholder="např. CRLB" maxlength="12" style="text-transform: uppercase; font-family: ui-monospace, monospace;" />
+                    <div class="field-error" id="err-engineCode">Zadejte kód motoru (2–12 znaků).</div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="licensePlate">SPZ / Registrační značka <span class="req">*</span></label>
+                    <input type="text" id="licensePlate" name="licensePlate" placeholder="např. 4AB 5678" maxlength="10" style="text-transform: uppercase;" />
+                    <div class="field-error" id="err-licensePlate">Zadejte platnou SPZ (2–10 znaků).</div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="mileage">Stav tachometru (km) <span class="req">*</span></label>
+                  <input type="number" id="mileage" name="mileage" placeholder="např. 142500" min="0" max="2000000" step="1" />
+                  <div class="field-error" id="err-mileage">Zadejte platný stav km (0 nebo kladné celé číslo).</div>
+                </div>
+
+                <div class="form-group">
+                  <label for="vin">VIN kód vozidla (přesně 17 znaků) <span class="req">*</span></label>
+                  <input type="text" id="vin" name="vin" placeholder="např. TMBJJ7NE6J0123456" maxlength="17" style="text-transform: uppercase; font-family: ui-monospace, monospace;" />
+                  <div class="field-hint">
+                    <span>Bez písmen I, O, Q (standard ISO 3779)</span>
+                    <span id="vinCounter">0 / 17</span>
+                  </div>
+                  <div class="field-error" id="err-vin">VIN musí mít přesně 17 alfanumerických znaků (bez I, O, Q).</div>
+                </div>
+
+                <div class="form-section-label">Závada a požadavek</div>
+                <div class="form-group">
+                  <label for="issueDesc">Popis závady / požadavek zákazníka <span class="req">*</span></label>
+                  <textarea id="issueDesc" name="issueDesc" placeholder="např. Klepání na přední nápravě při přejezdu nerovností, svítí kontrolka motoru..."></textarea>
+                  <div class="field-error" id="err-issueDesc">Popište závadu nebo požadovaný úkon (alespoň 4 znaky).</div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                  ＋ Vytvořit zakázku
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="ordersListHeading">
+            <div class="card-header">
+              <h2 id="ordersListHeading">2. Seznam aktivních zakázek</h2>
+              <span id="filteredCount" style="font-size: 0.82rem; color: var(--muted);">0 zakázek</span>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-pills" id="statusFilterPills" role="group" aria-label="Filtrovat podle stavu">
+                <button type="button" class="pill active" data-status="Vše">Vše</button>
+                <button type="button" class="pill" data-status="Přijato">Přijato</button>
+                <button type="button" class="pill" data-status="Diagnostika">Diagnostika</button>
+                <button type="button" class="pill" data-status="Oprava">Oprava</button>
+                <button type="button" class="pill" data-status="Připraveno">Připraveno</button>
+                <button type="button" class="pill" data-status="Hotovo">Hotovo</button>
+              </div>
+              <input type="search" id="searchInput" class="search-input" placeholder="Hledat značku, motor, SPZ, VIN..." aria-label="Vyhledávání v zakázkách" />
+            </div>
+
+            <div class="orders-list" id="ordersList"></div>
+          </section>
+        </div>
+
+        <section class="card detail-section" id="detailPanel" aria-labelledby="detailHeading">
+          <div class="card-header">
+            <h2 id="detailHeading">3. Provedené úkony a použité díly vybrané zakázky</h2>
+            <span id="selectedOrderBadge" style="font-size: 0.82rem; color: var(--muted);">Není vybrána žádná zakázka</span>
+          </div>
+          <div class="card-body" id="detailContent"></div>
+        </section>
+      </div>
+
+      <!-- POHLED 2: HISTORIE OBJEDNÁVEK (ODEVZDÁNO) -->
+      <div id="viewHistory" class="hidden">
+        <section class="card">
+          <div class="card-header">
+            <h2>Historie odevzdaných objednávek</h2>
+            <span id="historyCountLabel" style="font-size:0.82rem; color:var(--muted);">0 položek</span>
+          </div>
+          <div class="filter-bar">
+            <span style="font-size:0.82rem; color:var(--muted);">Sem se přesouvají objednávky po kliknutí na <strong>Odevzdáno</strong>.</span>
+            <input type="search" id="historySearchInput" class="search-input" placeholder="Hledat v historii..." />
+          </div>
+          <div class="orders-list" id="historyList"></div>
+        </section>
+      </div>
+
+      <!-- POHLED 3: ADMIN PŘEHLED A AKTIVITA UŽIVATELŮ -->
+      <div id="viewAdmin" class="hidden">
+        <div class="admin-grid">
+          <section class="card">
+            <div class="card-header">
+              <h2>Registrovaní uživatelé v systému</h2>
+              <span id="usersCountBadge" style="font-size:0.82rem; color:var(--muted);">0 účtů</span>
+            </div>
+            <div class="card-body" style="overflow-x:auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Uživatel</th>
+                    <th>Role</th>
+                    <th>Heslo / Přístup</th>
+                    <th>Zakázek</th>
+                    <th>Poslední přihlášení</th>
+                    <th>Účet</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>Protokol aktivit (kdo, co a kdy udělal)</h2>
+              <button type="button" class="btn-secondary btn-sm" id="btnClearLogs">Vymazat log aktivit</button>
+            </div>
+            <div class="card-body">
+              <div class="activity-log" id="activityLogList"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const DB_USERS_KEY = "autoservis_users_v2";
+      const DB_SESSION_KEY = "autoservis_session_v2";
+      const DB_ORDERS_KEY = "autoservis_orders_v4";
+      const DB_LOGS_KEY = "autoservis_activity_logs_v1";
+
+      const ACTIVE_STATUSES = ["Přijato", "Diagnostika", "Oprava", "Připraveno", "Hotovo"];
+      const PRESET_ITEMS = [
+        { type: "úkon", name: "Diagnostika řídicí jednotky (načtení chybových kódů)", price: 850 },
+        { type: "úkon", name: "Výměna motorového oleje a filtru (práce)", price: 900 },
+        { type: "úkon", name: "Výměna předních brzdových destiček a kotoučů", price: 1800 },
+        { type: "díl", name: "Motorový olej 5W-30 (5 l)", price: 1450 },
+        { type: "díl", name: "Olejový + vzduchový filtr", price: 680 },
+        { type: "díl", name: "Sada předních brzdových destiček", price: 1950 }
+      ];
+
+      let users = [];
+      let currentUser = null;
+      let orders = [];
+      let logs = [];
+
+      let currentView = "active"; // "active" | "history" | "admin"
+      let activeStatusFilter = "Vše";
+      let searchQuery = "";
+      let historyQuery = "";
+      let selectedOrderId = null;
+
+      // DOM prvky
+      const authScreen = document.getElementById("authScreen");
+      const appShell = document.getElementById("appShell");
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const authAlert = document.getElementById("authAlert");
+      const authPageLinkInput = document.getElementById("authPageLinkInput");
+
+      const currentUserChip = document.getElementById("currentUserChip");
+      const scopeInfo = document.getElementById("scopeInfo");
+      const navAdminTab = document.getElementById("navAdminTab");
+
+      const viewActiveEl = document.getElementById("viewActive");
+      const viewHistoryEl = document.getElementById("viewHistory");
+      const viewAdminEl = document.getElementById("viewAdmin");
+
+      const newOrderForm = document.getElementById("newOrderForm");
+      const orderAlert = document.getElementById("orderAlert");
+      const vinInput = document.getElementById("vin");
+      const vinCounter = document.getElementById("vinCounter");
+      const ordersListEl = document.getElementById("ordersList");
+      const filteredCountEl = document.getElementById("filteredCount");
+      const searchInput = document.getElementById("searchInput");
+      const historyListEl = document.getElementById("historyList");
+      const historyCountLabel = document.getElementById("historyCountLabel");
+      const historySearchInput = document.getElementById("historySearchInput");
+      const detailContentEl = document.getElementById("detailContent");
+      const selectedOrderBadgeEl = document.getElementById("selectedOrderBadge");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function getShareablePageUrl() {
+        try {
+          const loc = window.location;
+          if (loc && loc.href && loc.href !== "about:blank") {
+            return loc.href.split("#")[0];
+          }
+        } catch (err) {
+          console.error("Chyba při čtení adresy stránky:", err);
+        }
+        return "autoservis-v4_8.html";
+      }
+
+      function copyPageLinkToClipboard() {
+        const url = getShareablePageUrl();
+        try {
+          const tempInput = document.createElement("input");
+          tempInput.value = url;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+          showToast("Odkaz na stránku byl zkopírován.");
+        } catch (err) {
+          console.error("Kopírování se nezdařilo:", err);
+          showToast("Odkaz: " + url);
+        }
+      }
+
+      function formatCurrency(amount) {
+        const num = Number(amount) || 0;
+        return num.toLocaleString("cs-CZ", { maximumFractionDigits: 2 }) + " Kč";
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (err) {
+          console.error("Chyba čtení z localStorage:", err);
+          return fallback;
+        }
+      }
+
+      function writeJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.error("Chyba zápisu do localStorage:", err);
+        }
+      }
+
+      function addActivityLog(message) {
+        const actor = currentUser ? `${currentUser.fullName} (${currentUser.email || currentUser.phone})` : "Systém";
+        logs.unshift({
+          id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          time: new Date().toLocaleString("cs-CZ"),
+          actor,
+          message
+        });
+        if (logs.length > 150) logs.length = 150;
+        writeJson(DB_LOGS_KEY, logs);
+      }
+
+      function ensureDefaultAdmin() {
+        const storedUsers = readJson(DB_USERS_KEY, []);
+        let changed = false;
+        let adminUser = storedUsers.find((u) => u.role === "admin" || u.id === "USR-ADMIN");
+
+        if (!adminUser) {
+          adminUser = {
+            id: "USR-ADMIN",
+            fullName: "Admin",
+            username: "Admin",
+            email: "admin@autoservis.local",
+            phone: "+420 600 000 000",
+            password: "ServisniAdmin",
+            role: "admin",
+            createdAt: new Date().toLocaleString("cs-CZ"),
+            lastLogin: "—"
+          };
+          storedUsers.unshift(adminUser);
+          changed = true;
+        } else {
+          if (adminUser.fullName !== "Admin") {
+            adminUser.fullName = "Admin";
+            changed = true;
+          }
+          if (adminUser.username !== "Admin") {
+            adminUser.username = "Admin";
+            changed = true;
+          }
+          if (!adminUser.password) {
+            adminUser.password = "ServisniAdmin";
+            changed = true;
+          }
+          adminUser.role = "admin";
+        }
+
+        if (changed) {
+          writeJson(DB_USERS_KEY, storedUsers);
+        }
+        return storedUsers;
+      }
+
+      function initState() {
+        users = ensureDefaultAdmin();
+        orders = readJson(DB_ORDERS_KEY, []);
+        logs = readJson(DB_LOGS_KEY, []);
+        const sessionId = readJson(DB_SESSION_KEY, null);
+        if (sessionId) {
+          currentUser = users.find((u) => u.id === sessionId) || null;
+        }
+        if (authPageLinkInput) {
+          authPageLinkInput.value = getShareablePageUrl();
+        }
+      }
+
+      function isAdmin() {
+        return Boolean(currentUser && currentUser.role === "admin");
+      }
+
+      function isSef() {
+        return Boolean(currentUser && currentUser.role === "sef");
+      }
+
+      function canViewAllOrders() {
+        return isAdmin() || isSef();
+      }
+
+      function getRoleLabel(role) {
+        if (role === "admin") return "Admin";
+        if (role === "sef") return "Šéf";
+        return "Zaměstnanec";
+      }
+
+      // Přepínání přihlášení / registrace
+      tabLogin.addEventListener("click", () => {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        authAlert.classList.remove("visible");
+      });
+
+      tabRegister.addEventListener("click", () => {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        authAlert.classList.remove("visible");
+      });
+
+      document.getElementById("btnCopyAuthLink").addEventListener("click", copyPageLinkToClipboard);
+      document.getElementById("btnCopyAppLink").addEventListener("click", copyPageLinkToClipboard);
+
+      function showAuthError(msg) {
+        authAlert.textContent = msg;
+        authAlert.classList.add("visible");
+      }
+
+      function completeLogin(user, isNewAccount) {
+        user.lastLogin = new Date().toLocaleString("cs-CZ");
+        writeJson(DB_USERS_KEY, users);
+        currentUser = user;
+        writeJson(DB_SESSION_KEY, user.id);
+        addActivityLog(
+          isNewAccount
+            ? `Přihlášení a automatické založení účtu (${getRoleLabel(user.role)}).`
+            : `Přihlášení do systému (${getRoleLabel(user.role)}).`
+        );
+        authScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        currentView = "active";
+        selectedOrderId = null;
+        switchView("active");
+        renderAll();
+        showToast(isNewAccount ? `Účet založen, vítejte, ${user.fullName}!` : `Vítejte, ${user.fullName}!`);
+      }
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        users = ensureDefaultAdmin();
+        const rawIdentifier = document.getElementById("loginUsername").value.trim();
+        const identifier = rawIdentifier.toLowerCase();
+        const normPhone = identifier.replace(/\D/g, "");
+        const password = document.getElementById("loginPassword").value;
+
+        if (!identifier) {
+          showAuthError("Vyplňte jméno, e-mail nebo telefon.");
+          return;
+        }
+
+        let matchedUser = users.find((u) => {
+          const byName = (u.fullName || "").trim().toLowerCase() === identifier;
+          const byUsername = (u.username || "").trim().toLowerCase() === identifier;
+          const byEmail = (u.email || "").trim().toLowerCase() === identifier;
+          const uDigits = (u.phone || "").replace(/\D/g, "");
+          const byPhone = normPhone.length >= 6 && uDigits === normPhone;
+          return byName || byUsername || byEmail || byPhone;
+        });
+
+        if (!matchedUser && identifier === "admin") {
+          matchedUser = users.find((u) => u.role === "admin");
+        }
+
+        if (!matchedUser) {
+          const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawIdentifier);
+          const isPhone = normPhone.length >= 9 && /^[0-9+\s()-]{9,20}$/.test(rawIdentifier);
+          const isName = rawIdentifier.length >= 2;
+
+          if (!isEmail && !isPhone && !isName) {
+            showAuthError("Zadejte platné jméno, e-mail nebo telefonní číslo.");
+            return;
+          }
+
+          const createdUser = {
+            id: "USR-" + Date.now().toString().slice(-6),
+            fullName: isName && !isEmail && !isPhone ? rawIdentifier : isEmail ? rawIdentifier.split("@")[0] : `Uživatel ${normPhone.slice(-4)}`,
+            email: isEmail ? rawIdentifier.toLowerCase() : "",
+            phone: isPhone ? rawIdentifier : "",
+            password: password.trim(),
+            role: "zamestnanec",
+            createdAt: new Date().toLocaleString("cs-CZ"),
+            lastLogin: new Date().toLocaleString("cs-CZ")
+          };
+
+          users.push(createdUser);
+          writeJson(DB_USERS_KEY, users);
+          authAlert.classList.remove("visible");
+          completeLogin(createdUser, true);
+          return;
+        }
+
+        const expectedPass = matchedUser.password || "";
+        if (expectedPass && password !== expectedPass) {
+          showAuthError("Zadejte platné heslo pro tento účet.");
+          return;
+        }
+
+        authAlert.classList.remove("visible");
+        completeLogin(matchedUser, false);
+      });
+
+      registerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById("regFullName").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
+        const phone = document.getElementById("regPhone").value.trim();
+        const digitsInPhone = phone.replace(/\D/g, "");
+
+        if (fullName.length < 2) {
+          showAuthError("Zadejte jméno (alespoň 2 znaky).");
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showAuthError("Zadejte platný e-mail.");
+          return;
+        }
+        if (digitsInPhone.length < 9 || !/^[0-9+\s()-]{9,20}$/.test(phone)) {
+          showAuthError("Zadejte platný telefon (alespoň 9 číslic).");
+          return;
+        }
+        if (users.some((u) => (u.email || "").toLowerCase() === email)) {
+          showAuthError("Účet s tímto e-mailem už existuje. Můžete se přihlásit.");
+          return;
+        }
+
+        const newUser = {
+          id: "USR-" + Date.now().toString().slice(-6),
+          fullName,
+          email,
+          phone,
+          password: "",
+          role: "zamestnanec",
+          createdAt: new Date().toLocaleString("cs-CZ"),
+          lastLogin: new Date().toLocaleString("cs-CZ")
+        };
+
+        users.push(newUser);
+        writeJson(DB_USERS_KEY, users);
+        authAlert.classList.remove("visible");
+        registerForm.reset();
+
+        currentUser = newUser;
+        addActivityLog(`Registrován účet: ${newUser.fullName} (${newUser.email}, ${newUser.phone}).`);
+        completeLogin(newUser, false);
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", () => {
+        if (currentUser) {
+          addActivityLog("Odhlášení ze systému.");
+        }
+        currentUser = null;
+        localStorage.removeItem(DB_SESSION_KEY);
+        appShell.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+        loginForm.reset();
+        showToast("Byl jste odhlášen.");
+      });
+
+      // Přepínání pohledů (Aktivní zakázky / Historie / Admin)
+      function switchView(viewName) {
+        if (viewName === "admin" && !isAdmin()) return;
+        currentView = viewName;
+
+        document.querySelectorAll(".view-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+
+        viewActiveEl.classList.toggle("hidden", viewName !== "active");
+        viewHistoryEl.classList.toggle("hidden", viewName !== "history");
+        viewAdminEl.classList.toggle("hidden", viewName !== "admin");
+
+        if (viewName === "history") renderHistoryList();
+        if (viewName === "admin") renderAdminPanel();
+      }
+
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      function getVisibleOrders() {
+        if (!currentUser) return [];
+        if (canViewAllOrders()) return orders;
+        return orders.filter((o) => !o.ownerId || o.ownerId === currentUser.id);
+      }
+
+      function getActiveOrders() {
+        return getVisibleOrders().filter((o) => !o.inHistory && o.status !== "Odevzdáno");
+      }
+
+      function getHistoryOrders() {
+        return getVisibleOrders().filter((o) => o.inHistory || o.status === "Odevzdáno");
+      }
+
+      function generateOrderId() {
+        const now = new Date();
+        const y = String(now.getFullYear()).slice(-2);
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const rand = Math.floor(100 + Math.random() * 900);
+        return `ZAK-${y}${m}${d}-${rand}`;
+      }
+
+      function calculateOrderTotal(order) {
+        if (!order || !Array.isArray(order.items)) return 0;
+        return order.items.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      }
+
+      function setFieldValidation(inputEl, errEl, isValid) {
+        if (isValid) {
+          inputEl.classList.remove("invalid");
+          errEl.classList.remove("visible");
+        } else {
+          inputEl.classList.add("invalid");
+          errEl.classList.add("visible");
+        }
+      }
+
+      function validateOrderForm() {
+        const nameEl = document.getElementById("customerName");
+        const phoneEl = document.getElementById("customerPhone");
+        const brandEl = document.getElementById("carBrand");
+        const engineSpecEl = document.getElementById("engineSpec");
+        const engineCodeEl = document.getElementById("engineCode");
+        const plateEl = document.getElementById("licensePlate");
+        const mileageEl = document.getElementById("mileage");
+        const issueEl = document.getElementById("issueDesc");
+
+        const nameVal = nameEl.value.trim();
+        const phoneVal = phoneEl.value.trim();
+        const digitsInPhone = phoneVal.replace(/\D/g, "");
+        const brandVal = brandEl.value.trim();
+        const engineSpecVal = engineSpecEl.value.trim();
+        const engineCodeVal = engineCodeEl.value.trim().toUpperCase();
+        const plateVal = plateEl.value.trim().toUpperCase();
+        const mileageRaw = mileageEl.value.trim();
+        const mileageVal = Number(mileageRaw);
+        const vinVal = vinInput.value.trim().toUpperCase();
+        const issueVal = issueEl.value.trim();
+
+        const nameOk = nameVal.length >= 2;
+        const phoneOk = digitsInPhone.length >= 9 && /^[0-9+\s()-]{9,20}$/.test(phoneVal);
+        const brandOk = brandVal.length >= 2;
+        const engineSpecOk = engineSpecVal.length >= 2;
+        const engineCodeOk = /^[A-Z0-9_-]{2,12}$/.test(engineCodeVal);
+        const plateOk = /^[A-Z0-9\s-]{2,10}$/.test(plateVal) && plateVal.replace(/[^A-Z0-9]/g, "").length >= 2;
+        const mileageOk = mileageRaw !== "" && Number.isFinite(mileageVal) && mileageVal >= 0 && Number.isInteger(mileageVal);
+        const vinOk = /^[A-HJ-NPR-Z0-9]{17}$/.test(vinVal);
+        const issueOk = issueVal.length >= 4;
+
+        setFieldValidation(nameEl, document.getElementById("err-customerName"), nameOk);
+        setFieldValidation(phoneEl, document.getElementById("err-customerPhone"), phoneOk);
+        setFieldValidation(brandEl, document.getElementById("err-carBrand"), brandOk);
+        setFieldValidation(engineSpecEl, document.getElementById("err-engineSpec"), engineSpecOk);
+        setFieldValidation(engineCodeEl, document.getElementById("err-engineCode"), engineCodeOk);
+        setFieldValidation(plateEl, document.getElementById("err-licensePlate"), plateOk);
+        setFieldValidation(mileageEl, document.getElementById("err-mileage"), mileageOk);
+        setFieldValidation(vinInput, document.getElementById("err-vin"), vinOk);
+        setFieldValidation(issueEl, document.getElementById("err-issueDesc"), issueOk);
+
+        const errors = [];
+        if (!nameOk) errors.push("Zadejte jméno a příjmení zákazníka.");
+        if (!phoneOk) errors.push("Zadejte platné telefonní číslo (alespoň 9 číslic).");
+        if (!brandOk) errors.push("Zadejte značku auta.");
+        if (!engineSpecOk) errors.push("Zadejte motorizaci vozidla.");
+        if (!engineCodeOk) errors.push("Zadejte platný kód motoru (2–12 znaků).");
+        if (!plateOk) errors.push("Zadejte platnou SPZ vozidla.");
+        if (!mileageOk) errors.push("Stav tachometru musí být celé nezáporné číslo (0 a více km).");
+        if (!vinOk) errors.push("VIN musí obsahovat přesně 17 znaků (bez I, O, Q).");
+        if (!issueOk) errors.push("Vyplňte stručný popis závady.");
+
+        if (errors.length > 0) {
+          orderAlert.innerHTML = "<strong>Nelze uložit zakázku — opravte prosím následující údaje:</strong><br>• " + errors.join("<br>• ");
+          orderAlert.classList.add("visible");
+          return null;
+        }
+
+        orderAlert.classList.remove("visible");
+        orderAlert.innerHTML = "";
+
+        return {
+          id: generateOrderId(),
+          createdAt: new Date().toLocaleString("cs-CZ"),
+          ownerId: currentUser.id,
+          ownerName: currentUser.fullName,
+          ownerContact: currentUser.email || currentUser.phone,
+          customerName: nameVal,
+          customerPhone: phoneVal,
+          carBrand: brandVal,
+          engineSpec: engineSpecVal,
+          engineCode: engineCodeVal,
+          licensePlate: plateVal,
+          mileage: mileageVal,
+          vin: vinVal,
+          issue: issueVal,
+          status: "Přijato",
+          inHistory: false,
+          handedOverAt: null,
+          items: []
+        };
+      }
+
+      // Změna stavu: "Hotovo" zůstává v seznamu zakázek, "Odevzdáno" přesouvá do historie
+      function handleStatusTransition(order, nextStatus, fallbackSelectEl) {
+        if (!order) return;
+
+        if (nextStatus === "Odevzdáno") {
+          if (!order.items || order.items.length === 0) {
+            const proceed = confirm(
+              `Zakázka ${order.id} nemá zapsán žádný provedený úkon ani použitý díl (cena 0 Kč). Přesto chcete zakázku odevzdat a přesunout do historie?`
+            );
+            if (!proceed) {
+              if (fallbackSelectEl) fallbackSelectEl.value = order.status;
+              return;
+            }
+          }
+          order.status = "Odevzdáno";
+          order.inHistory = true;
+          order.handedOverAt = new Date().toLocaleString("cs-CZ");
+          if (selectedOrderId === order.id) {
+            selectedOrderId = null;
+          }
+          writeJson(DB_ORDERS_KEY, orders);
+          addActivityLog(`Zakázka ${order.id} (${order.licensePlate}) označena jako ODEVZDÁNO a přesunuta do historie.`);
+          renderAll();
+          showToast(`Zakázka ${order.id} byla přesunuta do historie objednávek.`);
+          return;
+        }
+
+        order.status = nextStatus;
+        order.inHistory = false;
+        writeJson(DB_ORDERS_KEY, orders);
+        addActivityLog(`U zakázky ${order.id} (${order.licensePlate}) nastaven stav „${nextStatus}“.`);
+        renderAll();
+        showToast(`Stav zakázky ${order.id}: ${nextStatus} (zůstává v seznamu).`);
+      }
+
+      vinInput.addEventListener("input", () => {
+        const cleaned = vinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        vinInput.value = cleaned;
+        vinCounter.textContent = `${cleaned.length} / 17`;
+      });
+
+      newOrderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newOrder = validateOrderForm();
+        if (!newOrder) return;
+
+        orders.unshift(newOrder);
+        writeJson(DB_ORDERS_KEY, orders);
+        addActivityLog(`Vytvořena zakázka ${newOrder.id} — ${newOrder.carBrand} (${newOrder.licensePlate}), motor ${newOrder.engineCode}.`);
+        selectedOrderId = newOrder.id;
+        newOrderForm.reset();
+        vinCounter.textContent = "0 / 17";
+        renderAll();
+        showToast(`Zakázka ${newOrder.id} byla vytvořena.`);
+      });
+
+      document.getElementById("statusFilterPills").addEventListener("click", (e) => {
+        const pill = e.target.closest(".pill");
+        if (!pill) return;
+        activeStatusFilter = pill.dataset.status;
+        document.querySelectorAll("#statusFilterPills .pill").forEach((p) => {
+          p.classList.toggle("active", p.dataset.status === activeStatusFilter);
+        });
+        renderOrdersList();
+      });
+
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.trim().toLowerCase();
+        renderOrdersList();
+      });
+
+      historySearchInput.addEventListener("input", () => {
+        historyQuery = historySearchInput.value.trim().toLowerCase();
+        renderHistoryList();
+      });
+
+      function renderHeaderSession() {
+        if (!currentUser) return;
+        const badgeClass = isAdmin() ? "role-pill-admin" : "role-pill-user";
+        const roleText = getRoleLabel(currentUser.role);
+        currentUserChip.innerHTML = `
+          <span>${escapeHtml(currentUser.fullName)}</span>
+          <span style="opacity:0.8;">(${escapeHtml(currentUser.email || currentUser.phone || "bez kontaktu")})</span>
+          <span class="${badgeClass}">${escapeHtml(roleText)}</span>
+        `;
+        navAdminTab.classList.toggle("hidden", !isAdmin());
+        if (isAdmin()) {
+          scopeInfo.textContent = "Režim hlavního admina: spravujete role (Šéf, Zaměstnanec), účty i všechny zakázky.";
+        } else if (isSef()) {
+          scopeInfo.textContent = `Role Šéf (${currentUser.fullName}): přehled všech zakázek a historie objednávek.`;
+        } else {
+          scopeInfo.textContent = `Role Zaměstnanec (${currentUser.fullName}): spravujete své zakázky a historii.`;
+        }
+      }
+
+      function renderStats() {
+        const active = getActiveOrders();
+        const history = getHistoryOrders();
+
+        document.getElementById("navActiveCount").textContent = active.length;
+        document.getElementById("navHistoryCount").textContent = history.length;
+
+        document.getElementById("statActiveTotal").textContent = active.length;
+        document.getElementById("statIntake").textContent = active.filter(
+          (o) => o.status === "Přijato" || o.status === "Diagnostika"
+        ).length;
+        document.getElementById("statRepair").textContent = active.filter(
+          (o) => o.status === "Oprava" || o.status === "Připraveno"
+        ).length;
+        document.getElementById("statHotovo").textContent = active.filter(
+          (o) => o.status === "Hotovo"
+        ).length;
+        document.getElementById("statHistoryCount").textContent = history.length;
+      }
+
+      function getFilteredActiveOrders() {
+        return getActiveOrders().filter((o) => {
+          const matchesStatus = activeStatusFilter === "Vše" || o.status === activeStatusFilter;
+          if (!matchesStatus) return false;
+          if (!searchQuery) return true;
+          const haystack = [
+            o.id,
+            o.ownerName,
+            o.ownerContact,
+            o.customerName,
+            o.customerPhone,
+            o.carBrand,
+            o.engineSpec,
+            o.engineCode,
+            o.licensePlate,
+            o.vin,
+            o.issue,
+            o.status
+          ]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(searchQuery);
+        });
+      }
+
+      function renderOrdersList() {
+        const activeList = getActiveOrders();
+        const filtered = getFilteredActiveOrders();
+        filteredCountEl.textContent =
+          filtered.length === 1 ? "1 aktivní zakázka" : `${filtered.length} aktivních zakázek`;
+
+        if (!selectedOrderId && activeList.length > 0) {
+          selectedOrderId = activeList[0].id;
+        }
+        if (selectedOrderId && !activeList.some((o) => o.id === selectedOrderId)) {
+          selectedOrderId = activeList.length > 0 ? activeList[0].id : null;
+        }
+
+        if (filtered.length === 0) {
+          ordersListEl.innerHTML = `
+            <div class="empty-state">
+              Žádné aktivní zakázky neodpovídají zvolenému filtru nebo vyhledávání.
+            </div>
+          `;
+          return;
+        }
+
+        ordersListEl.innerHTML = filtered
+          .map((order) => {
+            const total = calculateOrderTotal(order);
+            const isSelected = order.id === selectedOrderId;
+            const statusClass = "st-" + order.status.replace(/\s+/g, "-");
+            const isHotovo = order.status === "Hotovo";
+
+            const optionsHtml = ACTIVE_STATUSES.map(
+              (st) =>
+                `<option value="${escapeHtml(st)}" ${order.status === st ? "selected" : ""}>${escapeHtml(st)}</option>`
+            ).join("");
+
+            return `
+              <article class="order-card ${isSelected ? "selected" : ""}" data-id="${escapeHtml(order.id)}">
+                <div class="order-top">
+                  <div>
+                    <span class="order-id">${escapeHtml(order.id)}</span>
+                    <span class="order-vehicle">${escapeHtml(order.carBrand || "Neuvedeno")} • ${escapeHtml(order.licensePlate)}</span>
+                    <span style="font-size:0.8rem; color:var(--muted); margin-left:0.4rem;">(${escapeHtml(order.createdAt)})</span>
+                  </div>
+                  <span class="badge ${escapeHtml(statusClass)}">${escapeHtml(order.status)}</span>
+                </div>
+
+                <div class="order-meta">
+                  <span><strong>Motorizace:</strong> ${escapeHtml(order.engineSpec || "Neuvedeno")}</span>
+                  <span><strong>Kód motoru:</strong> <code style="font-size:0.78rem;">${escapeHtml(order.engineCode || "—")}</code></span>
+                  <span><strong>Zákazník:</strong> ${escapeHtml(order.customerName)}</span>
+                  <span><strong>Telefon:</strong> ${escapeHtml(order.customerPhone)}</span>
+                  <span><strong>Tachometr:</strong> ${Number(order.mileage).toLocaleString("cs-CZ")} km</span>
+                  <span><strong>VIN:</strong> <code style="font-size:0.78rem;">${escapeHtml(order.vin)}</code></span>
+                  ${canViewAllOrders() ? `<span><strong>Vytvořil:</strong> ${escapeHtml(order.ownerName || "neznámý")}</span>` : ""}
+                </div>
+
+                <div class="order-issue">
+                  <strong>Závada:</strong> ${escapeHtml(order.issue)}
+                </div>
+
+                <div class="order-bottom">
+                  <div class="order-total">
+                    Cena zakázky: ${formatCurrency(total)}
+                    <span style="font-size:0.78rem; font-weight:500; color:var(--muted);">(${order.items.length} položek)</span>
+                  </div>
+                  <div class="order-controls">
+                    <button type="button" class="btn-done ${isHotovo ? "is-current" : ""}" data-action="set-status" data-status="Hotovo" data-id="${escapeHtml(order.id)}">
+                      ${isHotovo ? "✓ Hotovo" : "Hotovo"}
+                    </button>
+                    <button type="button" class="btn-handed" data-action="set-status" data-status="Odevzdáno" data-id="${escapeHtml(order.id)}">
+                      Odevzdáno →
+                    </button>
+                    <label for="status-${escapeHtml(order.id)}" style="margin:0; font-size:0.76rem; color:var(--muted);">Stav:</label>
+                    <select id="status-${escapeHtml(order.id)}" class="status-select" data-action="status" data-id="${escapeHtml(order.id)}">
+                      ${optionsHtml}
+                    </select>
+                    <button type="button" class="btn-secondary btn-sm" data-action="select" data-id="${escapeHtml(order.id)}">
+                      ${isSelected ? "✓ Vybráno" : "Úkony a díly"}
+                    </button>
+                    <button type="button" class="btn-danger-outline" data-action="delete" data-id="${escapeHtml(order.id)}" title="Smazat zakázku">
+                      Smazat
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      ordersListEl.addEventListener("change", (e) => {
+        const sel = e.target.closest('select[data-action="status"]');
+        if (!sel) return;
+        const order = orders.find((o) => o.id === sel.dataset.id);
+        if (!order) return;
+        handleStatusTransition(order, sel.value, sel);
+      });
+
+      ordersListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === "set-status") {
+          const order = orders.find((o) => o.id === id);
+          if (!order) return;
+          handleStatusTransition(order, btn.dataset.status, null);
+        } else if (action === "select") {
+          selectedOrderId = id;
+          renderOrdersList();
+          renderDetailPanel();
+        } else if (action === "delete") {
+          const order = orders.find((o) => o.id === id);
+          if (!order) return;
+          if (!confirm(`Opravdu chcete smazat zakázku ${order.id} (${order.licensePlate})?`)) return;
+          orders = orders.filter((o) => o.id !== id);
+          if (selectedOrderId === id) selectedOrderId = null;
+          writeJson(DB_ORDERS_KEY, orders);
+          addActivityLog(`Smazána zakázka ${id} (${order.licensePlate}).`);
+          renderAll();
+          showToast(`Zakázka ${id} byla smazána.`);
+        }
+      });
+
+      function renderHistoryList() {
+        const list = getHistoryOrders().filter((o) => {
+          if (!historyQuery) return true;
+          const hay = [
+            o.id,
+            o.customerName,
+            o.carBrand,
+            o.engineSpec,
+            o.engineCode,
+            o.licensePlate,
+            o.vin,
+            o.issue,
+            o.ownerName
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(historyQuery);
+        });
+
+        historyCountLabel.textContent = list.length === 1 ? "1 objednávka" : `${list.length} objednávek`;
+
+        if (list.length === 0) {
+          historyListEl.innerHTML = `
+            <div class="empty-state">
+              V historii objednávek zatím nejsou žádné odevzdané zakázky.
+            </div>
+          `;
+          return;
+        }
+
+        historyListEl.innerHTML = list
+          .map((order) => {
+            const total = calculateOrderTotal(order);
+            return `
+              <article class="order-card" data-id="${escapeHtml(order.id)}">
+                <div class="order-top">
+                  <div>
+                    <span class="order-id">${escapeHtml(order.id)}</span>
+                    <span class="order-vehicle">${escapeHtml(order.carBrand || "Neuvedeno")} • ${escapeHtml(order.licensePlate)}</span>
+                    <span style="font-size:0.8rem; color:var(--muted); margin-left:0.4rem;">(Odevzdáno: ${escapeHtml(order.handedOverAt || order.createdAt)})</span>
+                  </div>
+                  <span class="badge st-Odevzdáno">Odevzdáno</span>
+                </div>
+
+                <div class="order-meta">
+                  <span><strong>Motorizace:</strong> ${escapeHtml(order.engineSpec || "Neuvedeno")}</span>
+                  <span><strong>Kód motoru:</strong> <code>${escapeHtml(order.engineCode || "—")}</code></span>
+                  <span><strong>Zákazník:</strong> ${escapeHtml(order.customerName)}</span>
+                  <span><strong>Telefon:</strong> ${escapeHtml(order.customerPhone)}</span>
+                  <span><strong>Tachometr:</strong> ${Number(order.mileage).toLocaleString("cs-CZ")} km</span>
+                  <span><strong>VIN:</strong> <code>${escapeHtml(order.vin)}</code></span>
+                  ${canViewAllOrders() ? `<span><strong>Účet:</strong> ${escapeHtml(order.ownerName || "neznámý")}</span>` : ""}
+                </div>
+
+                <div class="order-issue">
+                  <strong>Závada / provedený servis:</strong> ${escapeHtml(order.issue)} (${order.items.length} položek)
+                </div>
+
+                <div class="order-bottom">
+                  <div class="order-total">Celková částka: ${formatCurrency(total)}</div>
+                  <div class="order-controls">
+                    <button type="button" class="btn-secondary btn-sm" data-history-action="reopen" data-id="${escapeHtml(order.id)}">
+                      Vrátit do aktivních
+                    </button>
+                    <button type="button" class="btn-danger-outline" data-history-action="delete" data-id="${escapeHtml(order.id)}">
+                      Smazat
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      historyListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-history-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const order = orders.find((o) => o.id === id);
+        if (!order) return;
+
+        if (btn.dataset.historyAction === "reopen") {
+          order.inHistory = false;
+          order.status = "Hotovo";
+          writeJson(DB_ORDERS_KEY, orders);
+          addActivityLog(`Vrácena zakázka ${id} z historie zpět do aktivních zakázek (stav Hotovo).`);
+          renderAll();
+          showToast(`Zakázka ${id} vrácena do aktivních zakázek.`);
+        } else if (btn.dataset.historyAction === "delete") {
+          if (!confirm(`Smazat záznam ${id} z historie?`)) return;
+          orders = orders.filter((o) => o.id !== id);
+          writeJson(DB_ORDERS_KEY, orders);
+          addActivityLog(`Smazán záznam ${id} z historie objednávek.`);
+          renderAll();
+          showToast(`Záznam ${id} byl smazán.`);
+        }
+      });
+
+      function renderDetailPanel() {
+        const activeList = getActiveOrders();
+        const order = activeList.find((o) => o.id === selectedOrderId);
+        if (!order) {
+          selectedOrderBadgeEl.textContent = "Není vybrána žádná aktivní zakázka";
+          detailContentEl.innerHTML = `
+            <div class="empty-state">
+              Vyberte aktivní zakázku v seznamu výše kliknutím na <strong>„Úkony a díly“</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        selectedOrderBadgeEl.innerHTML = `
+          <span class="order-id">${escapeHtml(order.id)}</span>
+          <strong style="margin-left:0.35rem;">${escapeHtml(order.carBrand || "")} (${escapeHtml(order.licensePlate)})</strong> — ${escapeHtml(order.customerName)}
+        `;
+
+        const workSum = order.items
+          .filter((i) => i.type === "úkon")
+          .reduce((s, i) => s + Number(i.price || 0), 0);
+        const partsSum = order.items
+          .filter((i) => i.type === "díl")
+          .reduce((s, i) => s + Number(i.price || 0), 0);
+        const grandTotal = workSum + partsSum;
+
+        const presetsHtml = PRESET_ITEMS.map(
+          (p, idx) =>
+            `<button type="button" class="preset-btn" data-preset="${idx}">+ ${escapeHtml(p.name)} (${p.price} Kč)</button>`
+        ).join("");
+
+        const rowsHtml =
+          order.items.length === 0
+            ? `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:1.25rem;">Zatím nebyly přidány žádné úkony ani díly.</td></tr>`
+            : order.items
+                .map(
+                  (item, idx) => `
+                  <tr>
+                    <td><span class="type-tag type-${escapeHtml(item.type)}">${item.type === "úkon" ? "Úkon / práce" : "Náhradní díl"}</span></td>
+                    <td>${escapeHtml(item.name)}</td>
+                    <td class="num">${formatCurrency(item.price)}</td>
+                    <td class="num">
+                      <button type="button" class="btn-danger-outline" data-remove-item="${idx}">Odebrat</button>
+                    </td>
+                  </tr>
+                `
+                )
+                .join("");
+
+        detailContentEl.innerHTML = `
+          <div class="selected-summary-strip">
+            <div><strong>Značka:</strong> ${escapeHtml(order.carBrand || "—")}</div>
+            <div><strong>Motorizace:</strong> ${escapeHtml(order.engineSpec || "—")}</div>
+            <div><strong>Kód motoru:</strong> <code>${escapeHtml(order.engineCode || "—")}</code></div>
+            <div><strong>Stav zakázky:</strong> ${escapeHtml(order.status)}</div>
+          </div>
+
+          <div style="margin-bottom:0.75rem;">
+            <div style="font-size:0.78rem; font-weight:600; color:var(--muted); margin-bottom:0.35rem;">Rychlé vložení běžných položek:</div>
+            <div class="preset-row">${presetsHtml}</div>
+          </div>
+
+          <div id="itemAlert" class="alert-box alert-error" role="alert"></div>
+
+          <form id="addItemForm" class="form-row" style="grid-template-columns: 150px 1fr 150px auto; align-items: end;" novalidate>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="itemType">Typ položky</label>
+              <select id="itemType">
+                <option value="úkon">Úkon / práce</option>
+                <option value="díl">Náhradní díl</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="itemName">Název úkonu nebo dílu <span class="req">*</span></label>
+              <input type="text" id="itemName" placeholder="např. Výměna zapalovacích svíček" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="itemPrice">Cena (Kč) <span class="req">*</span></label>
+              <input type="number" id="itemPrice" placeholder="0" min="0" step="any" />
+            </div>
+            <button type="submit" class="btn-primary" style="height:38px;">Přidat položku</button>
+          </form>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th style="width:130px;">Typ</th>
+                <th>Popis položky</th>
+                <th class="num" style="width:140px;">Cena</th>
+                <th class="num" style="width:100px;">Akce</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div class="summary-box">
+            <div class="summary-breakdown">
+              Práce a diagnostika: <strong>${formatCurrency(workSum)}</strong> • Náhradní díly: <strong>${formatCurrency(partsSum)}</strong>
+            </div>
+            <div class="summary-grand">Celkem k úhradě: ${formatCurrency(grandTotal)}</div>
+          </div>
+        `;
+
+        const addItemForm = document.getElementById("addItemForm");
+        const itemAlert = document.getElementById("itemAlert");
+
+        function addItemToCurrentOrder(type, name, price) {
+          const cleanName = String(name || "").trim();
+          const numPrice = Number(price);
+
+          if (!cleanName || cleanName.length < 2) {
+            itemAlert.textContent = "Zadejte název úkonu nebo náhradního dílu (alespoň 2 znaky).";
+            itemAlert.classList.add("visible");
+            return;
+          }
+          if (price === "" || !Number.isFinite(numPrice) || numPrice < 0) {
+            itemAlert.textContent = "Cena položky musí být nezáporné číslo (0 Kč nebo více).";
+            itemAlert.classList.add("visible");
+            return;
+          }
+
+          itemAlert.classList.remove("visible");
+          const roundedPrice = Math.round(numPrice * 100) / 100;
+          order.items.push({
+            type: type === "díl" ? "díl" : "úkon",
+            name: cleanName,
+            price: roundedPrice
+          });
+          writeJson(DB_ORDERS_KEY, orders);
+          addActivityLog(`Přidána položka „${cleanName}“ (${formatCurrency(roundedPrice)}) k zakázce ${order.id}.`);
+          renderAll();
+          showToast("Položka byla přidána k zakázce.");
+        }
+
+        addItemForm.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          addItemToCurrentOrder(
+            document.getElementById("itemType").value,
+            document.getElementById("itemName").value,
+            document.getElementById("itemPrice").value
+          );
+        });
+
+        detailContentEl.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const preset = PRESET_ITEMS[Number(btn.dataset.preset)];
+            if (preset) addItemToCurrentOrder(preset.type, preset.name, preset.price);
+          });
+        });
+
+        detailContentEl.querySelectorAll("[data-remove-item]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.removeItem);
+            const removed = order.items[idx];
+            order.items.splice(idx, 1);
+            writeJson(DB_ORDERS_KEY, orders);
+            addActivityLog(`Odebrána položka „${removed ? removed.name : "položka"}“ ze zakázky ${order.id}.`);
+            renderAll();
+            showToast("Položka byla odebrána.");
+          });
+        });
+      }
+
+      function renderAdminPanel() {
+        if (!isAdmin()) return;
+
+        document.getElementById("usersCountBadge").textContent = `${users.length} účtů`;
+        const usersBody = document.getElementById("usersTableBody");
+        usersBody.innerHTML = users
+          .map((u) => {
+            const isPrimaryAdmin = u.id === "USR-ADMIN" || u.role === "admin";
+            const count = orders.filter((o) => o.ownerId === u.id).length;
+            const passDisplay = u.password
+              ? `<code>${escapeHtml(u.password)}</code>`
+              : `<span style="color:var(--muted); font-size:0.78rem;">Bez hesla</span>`;
+
+            const roleControlHtml = isPrimaryAdmin
+              ? `<span class="badge st-Oprava">Admin</span>`
+              : `
+                <select class="status-select" data-role-select="${escapeHtml(u.id)}" aria-label="Role uživatele ${escapeHtml(u.fullName)}">
+                  <option value="sef" ${u.role === "sef" ? "selected" : ""}>Šéf</option>
+                  <option value="zamestnanec" ${u.role !== "sef" ? "selected" : ""}>Zaměstnanec</option>
+                </select>
+              `;
+
+            const deleteBtnHtml = isPrimaryAdmin
+              ? `<span style="color:var(--muted); font-size:0.76rem;">Hlavní účet</span>`
+              : `<button type="button" class="btn-danger-outline" data-delete-user="${escapeHtml(u.id)}">Smazat účet</button>`;
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(u.fullName)}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(u.email || "—")} • ${escapeHtml(u.phone || "—")}</span></td>
+                <td>${roleControlHtml}</td>
+                <td>
+                  ${passDisplay}
+                  <button type="button" class="btn-secondary btn-sm" style="margin-left:0.35rem; padding:0.2rem 0.45rem; font-size:0.72rem;" data-edit-pass="${escapeHtml(u.id)}">Upravit</button>
+                </td>
+                <td>${count}</td>
+                <td style="font-size:0.8rem;">${escapeHtml(u.lastLogin || "—")}</td>
+                <td>${deleteBtnHtml}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        usersBody.querySelectorAll("[data-role-select]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const targetUser = users.find((x) => x.id === sel.dataset.roleSelect);
+            if (!targetUser) return;
+            const nextRole = sel.value === "sef" ? "sef" : "zamestnanec";
+            targetUser.role = nextRole;
+            writeJson(DB_USERS_KEY, users);
+            addActivityLog(`Admin změnil roli účtu ${targetUser.fullName} na „${getRoleLabel(nextRole)}“.`);
+            renderAll();
+            showToast(`Role účtu ${targetUser.fullName} změněna na ${getRoleLabel(nextRole)}.`);
+          });
+        });
+
+        usersBody.querySelectorAll("[data-delete-user]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetUser = users.find((x) => x.id === btn.dataset.deleteUser);
+            if (!targetUser) return;
+            if (!confirm(`Opravdu chcete smazat účet „${targetUser.fullName}“ (${targetUser.email || targetUser.phone})?`)) return;
+            users = users.filter((x) => x.id !== targetUser.id);
+            writeJson(DB_USERS_KEY, users);
+            addActivityLog(`Admin smazal účet ${targetUser.fullName} (${targetUser.email || targetUser.phone}).`);
+            renderAdminPanel();
+            showToast(`Účet ${targetUser.fullName} byl smazán.`);
+          });
+        });
+
+        usersBody.querySelectorAll("[data-edit-pass]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetUser = users.find((x) => x.id === btn.dataset.editPass);
+            if (!targetUser) return;
+            const nextPass = prompt(
+              `Zadejte nové heslo pro účet „${targetUser.fullName}“ (nechte prázdné pro přihlášení bez hesla):`,
+              targetUser.password || ""
+            );
+            if (nextPass === null) return;
+            targetUser.password = nextPass.trim();
+            writeJson(DB_USERS_KEY, users);
+            addActivityLog(`Admin upravil heslo u účtu ${targetUser.fullName}.`);
+            renderAdminPanel();
+            showToast(`Heslo účtu ${targetUser.fullName} bylo uloženo.`);
+          });
+        });
+
+        const logList = document.getElementById("activityLogList");
+        if (logs.length === 0) {
+          logList.innerHTML = `<div class="empty-state">Zatím nejsou zaznamenány žádné aktivity.</div>`;
+        } else {
+          logList.innerHTML = logs
+            .map(
+              (entry) => `
+              <div class="activity-item">
+                <strong>${escapeHtml(entry.actor)}</strong>
+                <span class="activity-time">${escapeHtml(entry.time)}</span>
+                <div style="margin-top:0.2rem; color:#334155;">${escapeHtml(entry.message)}</div>
+              </div>
+            `
+            )
+            .join("");
+        }
+      }
+
+      document.getElementById("btnClearLogs").addEventListener("click", () => {
+        if (!isAdmin()) return;
+        logs = [];
+        writeJson(DB_LOGS_KEY, logs);
+        renderAdminPanel();
+        showToast("Log aktivit byl vymazán.");
+      });
+
+      document.getElementById("btnLoadDemo").addEventListener("click", () => {
+        if (!currentUser) return;
+        const demo = [
+          {
+            id: "ZAK-261202-201",
+            createdAt: "02.12.2026 08:20:00",
+            ownerId: currentUser.id,
+            ownerName: currentUser.fullName,
+            ownerContact: currentUser.email || currentUser.phone,
+            customerName: "Petr Svoboda",
+            customerPhone: "+420 602 441 889",
+            carBrand: "Škoda Octavia",
+            engineSpec: "2.0 TDI 110 kW",
+            engineCode: "CRLB",
+            licensePlate: "5S2 8491",
+            mileage: 118400,
+            vin: "TMBJJ7NE6J0123456",
+            issue: "Svítí kontrolka motoru, občasný nepravidelný chod na volnoběh.",
+            status: "Hotovo",
+            inHistory: false,
+            handedOverAt: null,
+            items: [{ type: "úkon", name: "Diagnostika řídicí jednotky (načtení chybových kódů)", price: 850 }]
+          },
+          {
+            id: "ZAK-261202-202",
+            createdAt: "02.12.2026 09:05:00",
+            ownerId: currentUser.id,
+            ownerName: currentUser.fullName,
+            ownerContact: currentUser.email || currentUser.phone,
+            customerName: "Lucie Dvořáková",
+            customerPhone: "+420 731 908 112",
+            carBrand: "Volkswagen Golf",
+            engineSpec: "1.4 TSI 92 kW",
+            engineCode: "CZCA",
+            licensePlate: "2AB 3104",
+            mileage: 64250,
+            vin: "WVWZZZAUZHW123456",
+            issue: "Pravidelný servisní interval — olej, filtry a kontrola brzd.",
+            status: "Odevzdáno",
+            inHistory: true,
+            handedOverAt: "02.12.2026 10:15:00",
+            items: [
+              { type: "úkon", name: "Výměna motorového oleje a filtru (práce)", price: 900 },
+              { type: "díl", name: "Motorový olej 5W-30 (5 l)", price: 1450 }
+            ]
+          }
+        ];
+
+        const demoIds = new Set(demo.map((d) => d.id));
+        orders = [...demo, ...orders.filter((o) => !demoIds.has(o.id))];
+        writeJson(DB_ORDERS_KEY, orders);
+        addActivityLog("Načtena ukázková data (1 aktivní zakázka ve stavu Hotovo + 1 odevzdaná v historii).");
+        selectedOrderId = "ZAK-261202-201";
+        renderAll();
+        showToast("Ukázková data byla načtena.");
+      });
+
+      function renderAll() {
+        renderHeaderSession();
+        renderStats();
+        renderOrdersList();
+        renderDetailPanel();
+        if (currentView === "history") renderHistoryList();
+        if (currentView === "admin" && isAdmin()) renderAdminPanel();
+      }
+
+      initState();
+      if (currentUser) {
+        authScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        switchView("active");
+        renderAll();
+      } else {
+        authScreen.classList.remove("hidden");
+        appShell.classList.add("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
